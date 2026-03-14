@@ -3,9 +3,13 @@
 ### Setup Environment
 
 ```
-# Use python3 on macOS, python on Windows
-python3 -m venv venv
-source venv/bin/activate
+# macOS 
+python3 -m venv venv_name
+source venv_name/bin/activate
+
+# Windows
+python -m venv venv_name
+venv_name\Scripts\activate
 ```
 
 ### Install dependencies
