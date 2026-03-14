@@ -15,7 +15,7 @@ pip install -r requirements.txt
 
 The ```data/``` folder is git-ignored. Create these locally to match the scripts:
 
-- ```data/raw/```: Drop original datasets here .
+- ```data/raw/```: Drop original datasets here.
 
 - ```data/metadata/```: Place cleaned CSVs here.
 
