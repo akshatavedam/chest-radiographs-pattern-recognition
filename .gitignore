@@ -1,0 +1,9 @@
+
+# Project-specific ignores
+data/
+results/*.pth
+results/*.joblib
+*.zip
+*.tar.gz
+__pycache__/
+.DS_Store
