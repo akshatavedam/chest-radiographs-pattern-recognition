@@ -1,6 +1,8 @@
 
 # Project-specific ignores
-data/
+data/raw/
+data/processed/
+!data/metadata/*.csv
 results/*.pth
 results/*.joblib
 *.zip
