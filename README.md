@@ -17,11 +17,3 @@ venv_name\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### Data Organization
-
-The ```data/``` folder is git-ignored. Create these locally to match the scripts:
-
-- ```data/raw/```: Drop original datasets here.
-
-- ```data/metadata/```: Place cleaned CSVs here.
-
