@@ -9,3 +9,5 @@ results/*.joblib
 *.tar.gz
 __pycache__/
 .DS_Store
+venv/
+.ipynb_checkpoints/
