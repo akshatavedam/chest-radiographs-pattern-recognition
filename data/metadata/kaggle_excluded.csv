@@ -1,0 +1,1 @@
+image_id,label_raw,patient_id,filepath,source_dataset,modality,offset,sex,age,view,pneumonia_clean,label_final,file_exists,keep,exclude_reason,selected_for_baseline
