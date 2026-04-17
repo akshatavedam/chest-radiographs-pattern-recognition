@@ -24,7 +24,7 @@ from sklearn.metrics import (
 # ─────────────────────────────────────────────
 # SETTINGS
 # ─────────────────────────────────────────────
-FEATURES_CSV = "./histogram_features.csv"
+FEATURES_CSV = "./data/processed_intensity_histogram/histogram_features.csv"
 TRAIN_CSV    = "./data/metadata/split_before_patient_aware/train_patient_aware_2to1.csv"
 TEST_CSV     = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
 RANDOM_STATE = 42
