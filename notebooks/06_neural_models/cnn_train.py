@@ -23,7 +23,7 @@ BATCH_SIZE    = 32
 NUM_EPOCHS    = 20
 LEARNING_RATE = 0.001
 
-SAVE_PATH = "./best_cnn_model.pth"
+SAVE_PATH = "./reports/results/best_cnn_model.pth"
 
 
 LABEL_MAP = {"Normal": 0, "Pneumonia": 1}
