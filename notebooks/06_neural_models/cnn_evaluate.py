@@ -23,7 +23,7 @@ from sklearn.metrics import roc_auc_score, confusion_matrix, classification_repo
 
 # SETTINGS
 
-MODEL_PATH = "./notebooks/best_cnn_model.pth"
+MODEL_PATH = "./reports/results/best_cnn_model.pth"
 IMAGES_DIR = "./data/image_data/images_224"
 
 EVAL_CSV   = "./data/metadata/hidden_dataset.csv"
