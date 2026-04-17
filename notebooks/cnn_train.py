@@ -1,19 +1,3 @@
-"""
-cnn_train.py
--------------
-Small CNN for Pneumonia vs Normal classification.
-
-Trains on:   train_patient_aware_2to1.csv
-Evaluates on: val_no_resample.csv   (each epoch — used to pick best model)
-              test_no_resample.csv  (final evaluation only)
-
-Best model is saved to SAVE_PATH and can be reused on any dataset
-using cnn_evaluate.py.
-
-HOW TO RUN:
-    python cnn_train.py
-"""
-
 import os
 import numpy as np
 import pandas as pd
@@ -26,9 +10,9 @@ from torch.utils.data import Dataset, DataLoader
 import torchvision.transforms as transforms
 from sklearn.metrics import roc_auc_score, confusion_matrix, classification_report
 
-# ═══════════════════════════════════════════════════════
+
 # SETTINGS
-# ═══════════════════════════════════════════════════════
+
 TRAIN_CSV  = "./data/metadata/split_before_patient_aware/train_patient_aware_2to1.csv"
 VAL_CSV    = "./data/metadata/split_before_patient_aware/val_no_resample.csv"
 TEST_CSV   = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
@@ -39,18 +23,18 @@ BATCH_SIZE    = 32
 NUM_EPOCHS    = 20
 LEARNING_RATE = 0.001
 
-SAVE_PATH = "./best_cnn_model.pth"   # reusable on any dataset
-# ═══════════════════════════════════════════════════════
+SAVE_PATH = "./best_cnn_model.pth"
+
 
 LABEL_MAP = {"Normal": 0, "Pneumonia": 1}
 
 
 def get_device():
     if torch.backends.mps.is_available():
-        print("Using Mac GPU (MPS) ✅")
+        print("Using Mac GPU (MPS)")
         return torch.device("mps")
     elif torch.cuda.is_available():
-        print("Using NVIDIA GPU (CUDA) ✅")
+        print("Using NVIDIA GPU (CUDA)")
         return torch.device("cuda")
     else:
         print("Using CPU")
@@ -130,7 +114,6 @@ def train_one_epoch(model, loader, criterion, optimizer, device):
 
 
 def get_probs(model, loader, device):
-    """Run model on a dataset, return (probabilities, true labels)."""
     model.eval()
     all_probs, all_labels = [], []
     with torch.no_grad():
@@ -171,8 +154,7 @@ def main():
 
     device = get_device()
 
-    # ── Datasets ───────────────────────────────────────────
-    print("\nLoading datasets...")
+    # Datasets
     train_ds = LungDataset(TRAIN_CSV, IMAGES_DIR, train_transform)
     val_ds   = LungDataset(VAL_CSV,   IMAGES_DIR, eval_transform)
     test_ds  = LungDataset(TEST_CSV,  IMAGES_DIR, eval_transform)
@@ -180,7 +162,7 @@ def main():
     print(f"  Val:   {len(val_ds)} images")
     print(f"  Test:  {len(test_ds)} images")
 
-    # ── Class imbalance weight ─────────────────────────────
+    # Class imbalance weight
     train_df    = pd.read_csv(TRAIN_CSV)
     n_normal    = (train_df["label"] == "Normal").sum()
     n_pneumonia = (train_df["label"] == "Pneumonia").sum()
@@ -200,7 +182,7 @@ def main():
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"Model parameters: {n_params:,}\n")
 
-    # ── Training loop ──────────────────────────────────────
+    # Training loop
     print(f"Training for {NUM_EPOCHS} epochs, saving best to: {SAVE_PATH}")
     print(f"{'Epoch':<8} {'Train Loss':<14} {'Val AUC'}")
     print("─" * 36)
@@ -224,7 +206,7 @@ def main():
 
         print(f"Epoch {epoch:<4} loss={train_loss:.4f}      AUC={val_auc:.4f}{flag}")
 
-    # ── Final evaluation ───────────────────────────────────
+    # Final evaluation
     print(f"\n{'='*55}")
     print(f"  LOADING BEST MODEL (val AUC={best_val_auc:.4f})")
     print(f"{'='*55}")
