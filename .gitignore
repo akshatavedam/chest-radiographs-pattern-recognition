@@ -11,3 +11,7 @@ __pycache__/
 .DS_Store
 venv/
 .ipynb_checkpoints/
+# Anaconda / Jupyter junk
+cv_env/
+anaconda_projects/
+.virtual_documents/
