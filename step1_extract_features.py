@@ -24,7 +24,7 @@ from tqdm import tqdm
 # ─────────────────────────────────────────────
 # SETTINGS
 # ─────────────────────────────────────────────
-TRAIN_CSV  = "./data/metadata/split_before_patient_aware/train_no_resample.csv"
+TRAIN_CSV  = "./data/metadata/split_before_patient_aware/train_patient_aware_2to1.csv"
 TEST_CSV   = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
 VAL_CSV    = "./data/metadata/split_before_patient_aware/val_no_resample.csv"
 IMAGES_DIR = "./data/image_data/images_224"
@@ -117,7 +117,7 @@ def main():
     print(f"\nDone! Processed {len(rows)} images, skipped {skipped}.")
     print(f"Saved to: {OUTPUT_CSV}")
     print(f"Shape: {out.shape}  ({out.shape[0]} images × {out.shape[1]} columns)")
-    print("\n✅ Ready for step2 and step3.")
+    print("\n Ready for step2 and step3.")
 
 
 if __name__ == "__main__":

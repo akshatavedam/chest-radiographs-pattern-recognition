@@ -30,7 +30,7 @@ from sklearn.metrics       import (
 # SETTINGS
 # ─────────────────────────────────────────────
 FEATURES_CSV    = "./histogram_features.csv"
-TRAIN_CSV       = "./data/metadata/split_before_patient_aware/train_no_resample.csv"
+TRAIN_CSV       = "./data/metadata/split_before_patient_aware/train_patient_aware_2to1.csv"
 TEST_CSV        = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
 RANDOM_STATE    = 42
 VARIANCE_TARGET = 0.95
@@ -159,7 +159,7 @@ def main():
     print(f"After PCA:          {n_components} components")
     print(f"Variance retained:  {pca_fitted.explained_variance_ratio_.sum()*100:.1f}%")
     print(f"AUC-ROC:            {auc:.4f}")
-    print("\n✅ Done. Compare this AUC to step2's AUC to see if PCA helped.")
+    print("\n Done. Compare this AUC to step2's AUC to see if PCA helped.")
 
 
 if __name__ == "__main__":

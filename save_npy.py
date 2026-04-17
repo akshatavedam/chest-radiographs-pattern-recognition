@@ -22,7 +22,7 @@ from sklearn.preprocessing import StandardScaler
 
 # ─────────────────────────────────────────────
 FEATURES_CSV = "./histogram_features.csv"
-TRAIN_CSV    = "./data/metadata/split_before_patient_aware/train_no_resample.csv"
+TRAIN_CSV    = "./data/metadata/split_before_patient_aware/train_patient_aware_2to1.csv"
 TEST_CSV     = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
 VAL_CSV      = "./data/metadata/split_before_patient_aware/val_no_resample.csv"
 # ─────────────────────────────────────────────
@@ -81,17 +81,6 @@ def main():
     print(f"  X_test.npy   shape: {X_test.shape}   (features)")
     print(f"  y_test.npy   shape: {y_test.shape}    (labels: 0=Normal, 1=Pneumonia)")
     print()
-    print("Tell your friend to load like this:")
-    print("  import numpy as np")
-    print("  X_train = np.load('X_train.npy')")
-    print("  y_train = np.load('y_train.npy')")
-    
-    
-    print("  X_test  = np.load('X_test.npy')")
-    print("  y_test  = np.load('y_test.npy')")
-    print()
-    print("✅ Done.")
-
 
 if __name__ == "__main__":
     main()
