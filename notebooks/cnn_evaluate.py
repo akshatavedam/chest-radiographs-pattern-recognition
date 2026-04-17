@@ -20,18 +20,16 @@ import torch.nn as nn
 import torchvision.transforms as transforms
 from sklearn.metrics import roc_auc_score, confusion_matrix, classification_report
 
-# ═══════════════════════════════════════════════════════
-# SETTINGS — edit these to evaluate on different datasets
-# ═══════════════════════════════════════════════════════
+
+# SETTINGS
+
 MODEL_PATH = "./notebooks/best_cnn_model.pth"
 IMAGES_DIR = "./data/image_data/images_224"
 
-EVAL_CSV   = "./data/metadata/hidden_dataset.csv"    # ← change this to any CSV
-EVAL_NAME  = "Hidden Dataset"          # ← label shown in results
+EVAL_CSV   = "./data/metadata/hidden_dataset.csv"
+EVAL_NAME  = "Hidden Dataset"   
 
-# Label format in your CSV: "Normal"/"Pneumonia" (capital) or "normal"/"pneumonia"
-LABEL_FORMAT = "auto"   # "auto" detects automatically, or set "capital" / "lower"
-# ═══════════════════════════════════════════════════════
+LABEL_FORMAT = "auto"
 
 
 class SmallCNN(nn.Module):
@@ -58,13 +56,13 @@ def main():
     print(f"  CNN EVALUATION: {EVAL_NAME}")
     print("=" * 55)
 
-    # ── Device ─────────────────────────────────────────────
+    # Device
     device = (torch.device("mps")  if torch.backends.mps.is_available() else
               torch.device("cuda") if torch.cuda.is_available() else
               torch.device("cpu"))
     print(f"Device: {device}")
 
-    # ── Load model ─────────────────────────────────────────
+    # Load model
     if not os.path.exists(MODEL_PATH):
         print(f"\nERROR: model not found at {MODEL_PATH}")
         print("  Run cnn_train.py first.")
@@ -76,7 +74,7 @@ def main():
     model.eval()
     print(f"Model loaded from: {MODEL_PATH}")
 
-    # ── Load CSV ───────────────────────────────────────────
+    # Load CSV
     print(f"\nLoading {EVAL_CSV} ...")
     df = pd.read_csv(EVAL_CSV)
     df["full_path"] = df["new_image_id"].apply(lambda x: os.path.join(IMAGES_DIR, x))
@@ -86,7 +84,7 @@ def main():
         print(f"  Warning: {before - len(df)} images not found on disk")
     print(f"  {len(df)} images found")
 
-    # ── Detect label format ────────────────────────────────
+    # Detect label format
     sample_label = str(df["label"].iloc[0])
     if LABEL_FORMAT == "auto":
         if sample_label in ("Normal", "Pneumonia"):
@@ -101,7 +99,7 @@ def main():
     y_true = df["label"].map(label_map).values
     print(f"  Labels: {dict(zip(*np.unique(y_true, return_counts=True)))}")
 
-    # ── Run inference ──────────────────────────────────────
+    # Run inference
     transform = transforms.Compose([
         transforms.Resize((224, 224)),
         transforms.ToTensor(),
@@ -120,7 +118,7 @@ def main():
     probs = np.array(all_probs)
     preds = np.array(all_preds)
 
-    # ── Print results ──────────────────────────────────────
+    # Print results
     print(f"\n{'─'*55}")
     print(f"  RESULTS: {EVAL_NAME}")
     print(f"{'─'*55}")
