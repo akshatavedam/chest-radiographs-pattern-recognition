@@ -2,7 +2,13 @@
 cnn_train.py
 -------------
 Small CNN for Pneumonia vs Normal classification.
-Trains on train_resampled_sourceaware.csv, evaluates on test.csv.
+
+Trains on:   train_patient_aware_2to1.csv
+Evaluates on: val_no_resample.csv   (each epoch — used to pick best model)
+              test_no_resample.csv  (final evaluation only)
+
+Best model is saved to SAVE_PATH and can be reused on any dataset
+using cnn_evaluate.py.
 
 HOW TO RUN:
     python cnn_train.py
@@ -18,34 +24,37 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import Dataset, DataLoader
 import torchvision.transforms as transforms
-
 from sklearn.metrics import roc_auc_score, confusion_matrix, classification_report
 
 # ═══════════════════════════════════════════════════════
 # SETTINGS
 # ═══════════════════════════════════════════════════════
-TRAIN_CSV     = "./data/metadata/train_resampled_patientaware.csv"
-TEST_CSV      = "./data/metadata/test.csv"
-IMAGES_DIR    = "./data/image_data/images_224"
+TRAIN_CSV  = "./data/metadata/split_before_patient_aware/train_patient_aware_2to1.csv"
+VAL_CSV    = "./data/metadata/split_before_patient_aware/val_no_resample.csv"
+TEST_CSV   = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
+IMAGES_DIR = "./data/image_data/images_224"
+
 IMAGE_SIZE    = 224
 BATCH_SIZE    = 32
 NUM_EPOCHS    = 20
 LEARNING_RATE = 0.001
-SAVE_PATH     = "./best_cnn_model.pth"
+
+SAVE_PATH = "./best_cnn_model.pth"   # reusable on any dataset
 # ═══════════════════════════════════════════════════════
+
+LABEL_MAP = {"Normal": 0, "Pneumonia": 1}
 
 
 def get_device():
     if torch.backends.mps.is_available():
-        device = torch.device("mps")
         print("Using Mac GPU (MPS) ✅")
+        return torch.device("mps")
     elif torch.cuda.is_available():
-        device = torch.device("cuda")
         print("Using NVIDIA GPU (CUDA) ✅")
+        return torch.device("cuda")
     else:
-        device = torch.device("cpu")
-        print("Using CPU (no GPU found — training will be slower)")
-    return device
+        print("Using CPU")
+        return torch.device("cpu")
 
 
 class LungDataset(Dataset):
@@ -54,12 +63,10 @@ class LungDataset(Dataset):
         df["full_path"] = df["new_image_id"].apply(lambda x: os.path.join(images_dir, x))
         before = len(df)
         df = df[df["full_path"].apply(os.path.exists)].reset_index(drop=True)
-        after = len(df)
-        if before != after:
-            print(f"  Warning: {before - after} images listed in CSV but not found on disk")
+        if before != len(df):
+            print(f"  Warning: {before - len(df)} images in CSV not found on disk")
         self.df        = df
         self.transform = transform
-        self.label_map = {"Normal": 0, "Pneumonia": 1}
 
     def __len__(self):
         return len(self.df)
@@ -69,7 +76,7 @@ class LungDataset(Dataset):
         img   = Image.open(row["full_path"]).convert("L")
         if self.transform:
             img = self.transform(img)
-        label = self.label_map[row["label"]]
+        label = LABEL_MAP[row["label"]]
         return img, label
 
 
@@ -81,7 +88,7 @@ train_transform = transforms.Compose([
     transforms.Normalize(mean=[0.5], std=[0.5]),
 ])
 
-test_transform = transforms.Compose([
+eval_transform = transforms.Compose([
     transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
     transforms.ToTensor(),
     transforms.Normalize(mean=[0.5], std=[0.5]),
@@ -90,44 +97,21 @@ test_transform = transforms.Compose([
 
 class SmallCNN(nn.Module):
     def __init__(self):
-        super(SmallCNN, self).__init__()
-
-        # Block 1: detects basic edges — 224×224 → 112×112
+        super().__init__()
         self.block1 = nn.Sequential(
-            nn.Conv2d(1, 32, kernel_size=3, padding=1),
-            nn.BatchNorm2d(32),
-            nn.ReLU(),
-            nn.MaxPool2d(2, 2),
-        )
-        # Block 2: detects textures — 112×112 → 56×56
+            nn.Conv2d(1, 32, 3, padding=1), nn.BatchNorm2d(32), nn.ReLU(), nn.MaxPool2d(2))
         self.block2 = nn.Sequential(
-            nn.Conv2d(32, 64, kernel_size=3, padding=1),
-            nn.BatchNorm2d(64),
-            nn.ReLU(),
-            nn.MaxPool2d(2, 2),
-        )
-        # Block 3: detects complex patterns — 56×56 → 28×28
+            nn.Conv2d(32, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(), nn.MaxPool2d(2))
         self.block3 = nn.Sequential(
-            nn.Conv2d(64, 128, kernel_size=3, padding=1),
-            nn.BatchNorm2d(128),
-            nn.ReLU(),
-            nn.MaxPool2d(2, 2),
-        )
-        # Classifier: 128×28×28 → single prediction
+            nn.Conv2d(64, 128, 3, padding=1), nn.BatchNorm2d(128), nn.ReLU(), nn.MaxPool2d(2))
         self.classifier = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(128 * 28 * 28, 128),
-            nn.ReLU(),
+            nn.Linear(128 * 28 * 28, 128), nn.ReLU(),
             nn.Dropout(0.5),
             nn.Linear(128, 1),
         )
-
     def forward(self, x):
-        x = self.block1(x)
-        x = self.block2(x)
-        x = self.block3(x)
-        x = self.classifier(x)
-        return x
+        return self.classifier(self.block3(self.block2(self.block1(x))))
 
 
 def train_one_epoch(model, loader, criterion, optimizer, device):
@@ -145,10 +129,10 @@ def train_one_epoch(model, loader, criterion, optimizer, device):
     return total_loss / len(loader)
 
 
-def evaluate(model, loader, device):
+def get_probs(model, loader, device):
+    """Run model on a dataset, return (probabilities, true labels)."""
     model.eval()
-    all_probs  = []
-    all_labels = []
+    all_probs, all_labels = [], []
     with torch.no_grad():
         for images, labels in loader:
             images  = images.to(device)
@@ -159,8 +143,11 @@ def evaluate(model, loader, device):
     return np.array(all_probs), np.array(all_labels)
 
 
-def print_metrics(probs, labels, threshold=0.5):
+def print_metrics(name, probs, labels, threshold=0.5):
     preds = (probs >= threshold).astype(int)
+    print(f"\n{'─'*55}")
+    print(f"  {name}")
+    print(f"{'─'*55}")
     print(classification_report(labels, preds, target_names=["Normal", "Pneumonia"]))
     cm = confusion_matrix(labels, preds)
     tn, fp, fn, tp = cm.ravel()
@@ -168,12 +155,12 @@ def print_metrics(probs, labels, threshold=0.5):
     print(f"                 Predicted Normal  Predicted Pneumonia")
     print(f"  Actual Normal      {tn:<18} {fp}")
     print(f"  Actual Pneumonia   {fn:<18} {tp}")
-    auc         = roc_auc_score(labels, probs)
-    sensitivity = tp / (tp + fn) if (tp + fn) > 0 else 0
-    specificity = tn / (tn + fp) if (tn + fp) > 0 else 0
+    auc  = roc_auc_score(labels, probs)
+    sens = tp / (tp + fn) if (tp + fn) > 0 else 0
+    spec = tn / (tn + fp) if (tn + fp) > 0 else 0
     print(f"\nAUC-ROC:      {auc:.4f}")
-    print(f"Sensitivity:  {sensitivity:.1%}  (pneumonia cases caught)")
-    print(f"Specificity:  {specificity:.1%}  (normal cases correctly cleared)")
+    print(f"Sensitivity:  {sens:.1%}  (pneumonia cases caught)")
+    print(f"Specificity:  {spec:.1%}  (normal cases correctly cleared)")
     return auc
 
 
@@ -184,66 +171,72 @@ def main():
 
     device = get_device()
 
+    # ── Datasets ───────────────────────────────────────────
     print("\nLoading datasets...")
-    train_dataset = LungDataset(TRAIN_CSV, IMAGES_DIR, transform=train_transform)
-    test_dataset  = LungDataset(TEST_CSV,  IMAGES_DIR, transform=test_transform)
-    print(f"  Train: {len(train_dataset)} images")
-    print(f"  Test:  {len(test_dataset)} images")
+    train_ds = LungDataset(TRAIN_CSV, IMAGES_DIR, train_transform)
+    val_ds   = LungDataset(VAL_CSV,   IMAGES_DIR, eval_transform)
+    test_ds  = LungDataset(TEST_CSV,  IMAGES_DIR, eval_transform)
+    print(f"  Train: {len(train_ds)} images")
+    print(f"  Val:   {len(val_ds)} images")
+    print(f"  Test:  {len(test_ds)} images")
 
-    # Class imbalance weight
+    # ── Class imbalance weight ─────────────────────────────
     train_df    = pd.read_csv(TRAIN_CSV)
     n_normal    = (train_df["label"] == "Normal").sum()
     n_pneumonia = (train_df["label"] == "Pneumonia").sum()
     pos_weight  = torch.tensor([n_normal / n_pneumonia], dtype=torch.float).to(device)
-    print(f"\nClass imbalance: {n_normal} Normal, {n_pneumonia} Pneumonia")
+    print(f"\nClass balance: {n_normal} Normal, {n_pneumonia} Pneumonia")
     print(f"pos_weight = {pos_weight.item():.2f}")
 
-    train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True,  num_workers=0)
-    test_loader  = DataLoader(test_dataset,  batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
+    train_loader = DataLoader(train_ds, batch_size=BATCH_SIZE, shuffle=True,  num_workers=0)
+    val_loader   = DataLoader(val_ds,   batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
+    test_loader  = DataLoader(test_ds,  batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
 
     model     = SmallCNN().to(device)
     criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
     optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE)
-
-    # verbose removed — caused error on newer PyTorch versions
     scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, patience=3, factor=0.5)
 
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    print(f"Model parameters: {n_params:,}")
-    print(f"(ResNet-50 has ~25,000,000 for comparison)\n")
+    print(f"Model parameters: {n_params:,}\n")
 
-    print(f"Training for {NUM_EPOCHS} epochs...")
-    print(f"{'Epoch':<8} {'Train Loss':<14} {'Test AUC'}")
+    # ── Training loop ──────────────────────────────────────
+    print(f"Training for {NUM_EPOCHS} epochs, saving best to: {SAVE_PATH}")
+    print(f"{'Epoch':<8} {'Train Loss':<14} {'Val AUC'}")
     print("─" * 36)
 
-    best_auc = 0.0
+    best_val_auc = 0.0
 
     for epoch in range(1, NUM_EPOCHS + 1):
         train_loss = train_one_epoch(model, train_loader, criterion, optimizer, device)
-        probs, labels = evaluate(model, test_loader, device)
-        auc = roc_auc_score(labels, probs)
-        scheduler.step(1 - auc)
 
-        if auc > best_auc:
-            best_auc = auc
+        val_probs, val_labels = get_probs(model, val_loader, device)
+        val_auc = roc_auc_score(val_labels, val_probs)
+
+        scheduler.step(1 - val_auc)
+
+        if val_auc > best_val_auc:
+            best_val_auc = val_auc
             torch.save(model.state_dict(), SAVE_PATH)
-            flag = " ← best"
+            flag = " ← best saved"
         else:
             flag = ""
 
-        print(f"Epoch {epoch:<4} loss={train_loss:.4f}      AUC={auc:.4f}{flag}")
+        print(f"Epoch {epoch:<4} loss={train_loss:.4f}      AUC={val_auc:.4f}{flag}")
 
+    # ── Final evaluation ───────────────────────────────────
     print(f"\n{'='*55}")
-    print(f"  FINAL RESULTS (best model, AUC={best_auc:.4f})")
-    print(f"{'='*55}\n")
-
+    print(f"  LOADING BEST MODEL (val AUC={best_val_auc:.4f})")
+    print(f"{'='*55}")
     model.load_state_dict(torch.load(SAVE_PATH, map_location=device))
-    probs, labels = evaluate(model, test_loader, device)
-    print_metrics(probs, labels)
+
+    val_probs,  val_labels  = get_probs(model, val_loader,  device)
+    test_probs, test_labels = get_probs(model, test_loader, device)
+
+    print_metrics("VALIDATION SET", val_probs,  val_labels)
+    print_metrics("TEST SET",       test_probs, test_labels)
 
     print(f"\nBest model saved to: {SAVE_PATH}")
-    print("✅ Done.")
-
-
+    
 if __name__ == "__main__":
     main()
