@@ -29,7 +29,7 @@ TEST_CSV   = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
 VAL_CSV    = "./data/metadata/split_before_patient_aware/val_no_resample.csv"
 IMAGES_DIR = "./data/image_data/images_224"
 NUM_BINS   = 32
-OUTPUT_CSV = "./histogram_features.csv"
+OUTPUT_CSV = "./data/metadata/processed_intensity_histogram/histogram_features.csv"
 # ─────────────────────────────────────────────
 
 
