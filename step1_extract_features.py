@@ -24,9 +24,9 @@ from tqdm import tqdm
 # ─────────────────────────────────────────────
 # SETTINGS
 # ─────────────────────────────────────────────
-TRAIN_CSV  = "./data/metadata/train_resampled_patientaware.csv"
-TEST_CSV   = "./data/metadata/test.csv"
-VAL_CSV    = "./data/metadata/val.csv"
+TRAIN_CSV  = "./data/metadata/split_before_patient_aware/train_no_resample.csv"
+TEST_CSV   = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
+VAL_CSV    = "./data/metadata/split_before_patient_aware/val_no_resample.csv"
 IMAGES_DIR = "./data/image_data/images_224"
 NUM_BINS   = 32
 OUTPUT_CSV = "./histogram_features.csv"

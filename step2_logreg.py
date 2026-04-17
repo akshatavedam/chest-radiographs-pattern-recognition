@@ -1,8 +1,8 @@
 """
 step2_logreg.py
 ----------------
-Trains Logistic Regression on train_resampled_sourceaware.csv
-and evaluates on test.csv.
+Trains Logistic Regression on split_before_patient_aware train/val/test metadata
+and evaluates on split_before_patient_aware test.csv.
 
 HOW TO RUN:
     python step2_logreg.py
@@ -25,8 +25,8 @@ from sklearn.metrics import (
 # SETTINGS
 # ─────────────────────────────────────────────
 FEATURES_CSV = "./histogram_features.csv"
-TRAIN_CSV    = "./data/metadata/train_resampled_patientaware.csv"
-TEST_CSV     = "./data/metadata/test.csv"
+TRAIN_CSV    = "./data/metadata/split_before_patient_aware/train_no_resample.csv"
+TEST_CSV     = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
 RANDOM_STATE = 42
 # ─────────────────────────────────────────────
 

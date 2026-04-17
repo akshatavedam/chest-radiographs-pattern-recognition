@@ -22,9 +22,9 @@ from sklearn.preprocessing import StandardScaler
 
 # ─────────────────────────────────────────────
 FEATURES_CSV = "./histogram_features.csv"
-TRAIN_CSV    = "./data/metadata/train_resampled_sourceaware.csv"
-TEST_CSV     = "./data/metadata/test.csv"
-VAL_CSV = "./data/metadata/val.csv"
+TRAIN_CSV    = "./data/metadata/split_before_patient_aware/train_no_resample.csv"
+TEST_CSV     = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
+VAL_CSV      = "./data/metadata/split_before_patient_aware/val_no_resample.csv"
 # ─────────────────────────────────────────────
 
 LABEL_MAP = {"Normal": 0, "Pneumonia": 1}
