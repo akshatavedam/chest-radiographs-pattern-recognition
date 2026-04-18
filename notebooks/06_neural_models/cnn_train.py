@@ -8,7 +8,7 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import Dataset, DataLoader
 import torchvision.transforms as transforms
-from sklearn.metrics import roc_auc_score, confusion_matrix, classification_report
+from sklearn.metrics import roc_auc_score,average_precision_score,confusion_matrix,classification_report
 
 
 # SETTINGS
@@ -125,7 +125,6 @@ def get_probs(model, loader, device):
             all_labels.extend(labels.numpy())
     return np.array(all_probs), np.array(all_labels)
 
-
 def print_metrics(name, probs, labels, threshold=0.5):
     preds = (probs >= threshold).astype(int)
     print(f"\n{'─'*55}")
@@ -139,12 +138,14 @@ def print_metrics(name, probs, labels, threshold=0.5):
     print(f"  Actual Normal      {tn:<18} {fp}")
     print(f"  Actual Pneumonia   {fn:<18} {tp}")
     auc  = roc_auc_score(labels, probs)
+    auprc = average_precision_score(labels, probs)
     sens = tp / (tp + fn) if (tp + fn) > 0 else 0
     spec = tn / (tn + fp) if (tn + fp) > 0 else 0
-    print(f"\nAUC-ROC:      {auc:.4f}")
-    print(f"Sensitivity:  {sens:.1%}  (pneumonia cases caught)")
-    print(f"Specificity:  {spec:.1%}  (normal cases correctly cleared)")
-    return auc
+    print(f"\nAUROC:        {auroc:.4f} ")
+    print(f"AUPRC:        {auprc:.4f} ")
+    print(f"Sensitivity:  {sens:.1%}")
+    print(f"Specificity:  {spec:.1%} ")
+    return auc,auprc
 
 
 def main():
