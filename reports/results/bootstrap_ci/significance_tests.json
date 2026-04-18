@@ -1,0 +1,411 @@
+{
+  "n_permutations": 10000,
+  "alpha": 0.05,
+  "tests": [
+    {
+      "metric": "f1_class1",
+      "model1": "HOG+PCA+SVM",
+      "model2": "HOG+PCA+RF",
+      "obs_diff": 0.13601869136875788,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "HOG+PCA+SVM",
+      "model2": "CNN",
+      "obs_diff": 0.015104931175124348,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "HOG+PCA+SVM",
+      "model2": "ResNet",
+      "obs_diff": -0.0363361831826311,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "HOG+PCA+SVM",
+      "model2": "INT+SVM",
+      "obs_diff": 0.27409433586710796,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "HOG+PCA+SVM",
+      "model2": "INT+RF",
+      "obs_diff": 0.176635382835704,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "HOG+PCA+RF",
+      "model2": "CNN",
+      "obs_diff": -0.12091376019363353,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "HOG+PCA+RF",
+      "model2": "ResNet",
+      "obs_diff": -0.17235487455138898,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "HOG+PCA+RF",
+      "model2": "INT+SVM",
+      "obs_diff": 0.13807564449835008,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "HOG+PCA+RF",
+      "model2": "INT+RF",
+      "obs_diff": 0.04061669146694613,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "CNN",
+      "model2": "ResNet",
+      "obs_diff": -0.051441114357755446,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "CNN",
+      "model2": "INT+SVM",
+      "obs_diff": 0.2589894046919836,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "CNN",
+      "model2": "INT+RF",
+      "obs_diff": 0.16153045166057967,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "ResNet",
+      "model2": "INT+SVM",
+      "obs_diff": 0.31043051904973906,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "ResNet",
+      "model2": "INT+RF",
+      "obs_diff": 0.2129715660183351,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "f1_class1",
+      "model1": "INT+SVM",
+      "model2": "INT+RF",
+      "obs_diff": -0.09745895303140395,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "HOG+PCA+RF",
+      "obs_diff": 0.02028065408777957,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "CNN",
+      "obs_diff": 0.0071743923736012905,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "ResNet",
+      "obs_diff": -0.0054196815263914955,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "INT+SVM",
+      "obs_diff": 0.0374856068551781,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "INT+RF",
+      "obs_diff": 0.0129010091222449,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "HOG+PCA+RF",
+      "model2": "CNN",
+      "obs_diff": -0.01310626171417828,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "HOG+PCA+RF",
+      "model2": "ResNet",
+      "obs_diff": -0.025700335614171066,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "HOG+PCA+RF",
+      "model2": "INT+SVM",
+      "obs_diff": 0.01720495276739853,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "HOG+PCA+RF",
+      "model2": "INT+RF",
+      "obs_diff": -0.007379644965534671,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "CNN",
+      "model2": "ResNet",
+      "obs_diff": -0.012594073899992786,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "CNN",
+      "model2": "INT+SVM",
+      "obs_diff": 0.03031121448157681,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "CNN",
+      "model2": "INT+RF",
+      "obs_diff": 0.005726616748643609,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "ResNet",
+      "model2": "INT+SVM",
+      "obs_diff": 0.042905288381569595,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "ResNet",
+      "model2": "INT+RF",
+      "obs_diff": 0.018320690648636395,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "roc_auc",
+      "model1": "INT+SVM",
+      "model2": "INT+RF",
+      "obs_diff": -0.0245845977329332,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "HOG+PCA+RF",
+      "obs_diff": 0.08473849986526871,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "CNN",
+      "obs_diff": 0.020149715355078923,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "ResNet",
+      "obs_diff": -0.02263403686858234,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "INT+SVM",
+      "obs_diff": 0.22173572416280463,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "HOG+PCA+SVM",
+      "model2": "INT+RF",
+      "obs_diff": 0.11231081946581867,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "HOG+PCA+RF",
+      "model2": "CNN",
+      "obs_diff": -0.06458878451018979,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "HOG+PCA+RF",
+      "model2": "ResNet",
+      "obs_diff": -0.10737253673385105,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "HOG+PCA+RF",
+      "model2": "INT+SVM",
+      "obs_diff": 0.1369972242975359,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "HOG+PCA+RF",
+      "model2": "INT+RF",
+      "obs_diff": 0.027572319600549955,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "CNN",
+      "model2": "ResNet",
+      "obs_diff": -0.042783752223661264,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "CNN",
+      "model2": "INT+SVM",
+      "obs_diff": 0.2015860088077257,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "CNN",
+      "model2": "INT+RF",
+      "obs_diff": 0.09216110411073974,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "ResNet",
+      "model2": "INT+SVM",
+      "obs_diff": 0.24436976103138697,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "ResNet",
+      "model2": "INT+RF",
+      "obs_diff": 0.134944856334401,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    },
+    {
+      "metric": "pr_auc",
+      "model1": "INT+SVM",
+      "model2": "INT+RF",
+      "obs_diff": -0.10942490469698596,
+      "p_value": 0.0,
+      "significant": 1,
+      "alpha": 0.05
+    }
+  ]
+}

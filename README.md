@@ -74,6 +74,17 @@ The notebooks in `notebooks/` provide interactive experiments and alternate pipe
 - `HOG_PCA_Logreg.ipynb`: HOG feature extraction, PCA, and logistic regression.
 - `histogram_no_pca_svm_rf.ipynb`: raw histogram features with SVM and Random Forest, without PCA.
 
+## Evaluation Scripts
+
+- `reports/model_comparison.py`: creates combined ROC/PRC plots comparing all 6 models (HOG+PCA+SVM, HOG+PCA+RF, CNN, ResNet, INT+SVM, INT+RF).
+- `reports/error_analysis.py`: analyzes model errors and failure patterns with per-model breakdowns and metadata-based analysis.
+
+Run with:
+```bash
+python reports/model_comparison.py
+python reports/error_analysis.py
+```
+
 ## Data Structure
 
 - `data/image_data/images_224/`: preprocessed X-ray images.
