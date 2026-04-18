@@ -57,7 +57,7 @@ def main():
     for path, label in [
     (TRAIN_CSV, "train.csv"),
     (TEST_CSV, "test.csv"),
-    (VAL_CSV, "val.csv"),   # 👈 ADD
+    (VAL_CSV, "val.csv"),  
     (IMAGES_DIR, "Images folder")
     ]:
         if not os.path.exists(path):
