@@ -26,15 +26,15 @@ from sklearn.metrics       import (
     roc_auc_score,
 )
 
-# ─────────────────────────────────────────────
+
 # SETTINGS
-# ─────────────────────────────────────────────
+
 FEATURES_CSV    = "./data/processed_intensity_histogram/histogram_features.csv"
 TRAIN_CSV       = "./data/metadata/split_before_patient_aware/train_patient_aware_2to1.csv"
 TEST_CSV        = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
 RANDOM_STATE    = 42
 VARIANCE_TARGET = 0.95
-# ─────────────────────────────────────────────
+
 
 
 def load_split(features_df, metadata_csv, split_name):
@@ -132,7 +132,6 @@ def main():
     pipeline = Pipeline([
         ("pca",    PCA(n_components=n_components, random_state=RANDOM_STATE)),
         ("logreg", LogisticRegression(
-            class_weight="balanced",
             max_iter=1000,
             random_state=RANDOM_STATE,
         )),

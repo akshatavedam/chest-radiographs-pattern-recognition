@@ -21,14 +21,14 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-# ─────────────────────────────────────────────
+
 # SETTINGS
-# ─────────────────────────────────────────────
+
 FEATURES_CSV = "./data/processed_intensity_histogram/histogram_features.csv"
 TRAIN_CSV    = "./data/metadata/split_before_patient_aware/train_patient_aware_2to1.csv"
 TEST_CSV     = "./data/metadata/split_before_patient_aware/test_no_resample.csv"
 RANDOM_STATE = 42
-# ─────────────────────────────────────────────
+
 
 
 def load_split(features_df, metadata_csv, split_name):
@@ -100,7 +100,6 @@ def main():
 
     print("\nTraining Logistic Regression...")
     model = LogisticRegression(
-        class_weight="balanced",
         max_iter=1000,
         random_state=RANDOM_STATE,
     )
@@ -125,7 +124,7 @@ def main():
         lo, hi = i*(255/n), (i+1)*(255/n)
         print(f"  bin_{i} (brightness ~{lo:.0f}–{hi:.0f}): weight={coefs[i]:.3f}")
 
-    print("\n✅ Done. Share AUC-ROC with your team.")
+    print("\n Done. Share AUC-ROC with your team.")
 
 
 if __name__ == "__main__":
