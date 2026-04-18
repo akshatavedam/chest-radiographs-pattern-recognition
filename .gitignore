@@ -15,3 +15,5 @@ venv/
 cv_env/
 anaconda_projects/
 .virtual_documents/
+.vscode/
+
