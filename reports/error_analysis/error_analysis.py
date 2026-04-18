@@ -249,16 +249,119 @@ def find_intersections(test_df, svm_preds, rf_preds, cnn_preds, resnet_preds):
     print(f"\nFP (Normal → all 4 predict Pneumonia): {len(fp_indices)} images")
     print(f"FN (Pneumonia → all 4 predict Normal):  {len(fn_indices)} images")
 
+    # Per-model error counts
     print("\nPer-model error counts on full test set:")
-    print(f"  {'Model':<10} {'FP':>6}  {'FN':>6}")
-    print("  " + "─" * 26)
-    for name, preds in [("SVM", svm_preds), ("RF", rf_preds),
-                        ("CNN", cnn_preds), ("ResNet", resnet_preds)]:
+    print(f"  {'Model':<10} {'FP':>6}  {'FN':>6}  {'Total Errors':>12}")
+    print("  " + "─" * 36)
+    model_preds = [("SVM", svm_preds), ("RF", rf_preds),
+                   ("CNN", cnn_preds), ("ResNet", resnet_preds)]
+    for name, preds in model_preds:
         fp = int(((preds == 1) & (y_true == 0)).sum())
         fn = int(((preds == 0) & (y_true == 1)).sum())
-        print(f"  {name:<10} {fp:>6}  {fn:>6}")
+        total_errors = fp + fn
+        print(f"  {name:<10} {fp:>6}  {fn:>6}  {total_errors:>12}")
 
     return fp_indices, fn_indices
+
+
+def analyze_pairwise_overlaps(test_df, svm_preds, rf_preds, cnn_preds, resnet_preds):
+    """Analyze which pairs of models make the same errors."""
+    y_true = test_df["y_true"].values
+    model_preds = {
+        "SVM": svm_preds,
+        "RF": rf_preds,
+        "CNN": cnn_preds,
+        "ResNet": resnet_preds
+    }
+    
+    print(f"\n{'═'*60}")
+    print("  PAIRWISE ERROR OVERLAP ANALYSIS")
+    print(f"{'═'*60}")
+    
+    # FP overlaps (all predicting pneumonia when truth is normal)
+    print("\nFalse Positive overlaps (Normal images misclassified as Pneumonia):")
+    fp_by_model = {}
+    for name, preds in model_preds.items():
+        fp_by_model[name] = (preds == 1) & (y_true == 0)
+    
+    for i, model1 in enumerate(model_preds.keys()):
+        for j, model2 in enumerate(model_preds.keys()):
+            if i < j:
+                overlap = (fp_by_model[model1] & fp_by_model[model2]).sum()
+                total_fp1 = fp_by_model[model1].sum()
+                total_fp2 = fp_by_model[model2].sum()
+                print(f"  {model1}∩{model2} FP: {overlap:>3} "
+                      f"({overlap/max(total_fp1,1)*100:>5.1f}% of {model1} FPs, "
+                      f"{overlap/max(total_fp2,1)*100:>5.1f}% of {model2} FPs)")
+    
+    # FN overlaps (all predicting normal when truth is pneumonia)
+    print("\nFalse Negative overlaps (Pneumonia images misclassified as Normal):")
+    fn_by_model = {}
+    for name, preds in model_preds.items():
+        fn_by_model[name] = (preds == 0) & (y_true == 1)
+    
+    for i, model1 in enumerate(model_preds.keys()):
+        for j, model2 in enumerate(model_preds.keys()):
+            if i < j:
+                overlap = (fn_by_model[model1] & fn_by_model[model2]).sum()
+                total_fn1 = fn_by_model[model1].sum()
+                total_fn2 = fn_by_model[model2].sum()
+                print(f"  {model1}∩{model2} FN: {overlap:>3} "
+                      f"({overlap/max(total_fn1,1)*100:>5.1f}% of {model1} FNs, "
+                      f"{overlap/max(total_fn2,1)*100:>5.1f}% of {model2} FNs)")
+
+
+def analyze_errors_by_metadata(test_df, svm_preds, rf_preds, cnn_preds, resnet_preds):
+    """Break down error rates by view type and source dataset."""
+    y_true = test_df["y_true"].values
+    model_preds = {
+        "SVM": svm_preds,
+        "RF": rf_preds,
+        "CNN": cnn_preds,
+        "ResNet": resnet_preds
+    }
+    
+    print(f"\n{'═'*60}")
+    print("  ERROR ANALYSIS BY METADATA")
+    print(f"{'═'*60}")
+    
+    # By view type
+    if "view" in test_df.columns:
+        print("\nError rates by view type:")
+        print(f"  {'View':<6} {'Model':<8} {'FP Rate':>8} {'FN Rate':>8} {'Total':>6}")
+        print("  " + "─" * 38)
+        
+        for view in sorted(test_df["view"].dropna().unique()):
+            view_mask = test_df["view"] == view
+            view_total = view_mask.sum()
+            view_pneumonia = (y_true[view_mask] == 1).sum()
+            view_normal = (y_true[view_mask] == 0).sum()
+            
+            for model_name, preds in model_preds.items():
+                fp = ((preds[view_mask] == 1) & (y_true[view_mask] == 0)).sum()
+                fn = ((preds[view_mask] == 0) & (y_true[view_mask] == 1)).sum()
+                fp_rate = fp / max(view_normal, 1) * 100
+                fn_rate = fn / max(view_pneumonia, 1) * 100
+                print(f"  {view:<6} {model_name:<8} {fp_rate:>8.1f}% {fn_rate:>8.1f}% {fp+fn:>6}")
+    
+    # By source dataset
+    if "source_dataset" in test_df.columns:
+        print("\nError rates by source dataset:")
+        print(f"  {'Dataset':<12} {'Model':<8} {'FP Rate':>8} {'FN Rate':>8} {'Total':>6}")
+        print("  " + "─" * 46)
+        
+        for dataset in sorted(test_df["source_dataset"].dropna().unique()):
+            ds_mask = test_df["source_dataset"] == dataset
+            ds_total = ds_mask.sum()
+            ds_pneumonia = (y_true[ds_mask] == 1).sum()
+            ds_normal = (y_true[ds_mask] == 0).sum()
+            
+            for model_name, preds in model_preds.items():
+                fp = ((preds[ds_mask] == 1) & (y_true[ds_mask] == 0)).sum()
+                fn = ((preds[ds_mask] == 0) & (y_true[ds_mask] == 1)).sum()
+                fp_rate = fp / max(ds_normal, 1) * 100
+                fn_rate = fn / max(ds_pneumonia, 1) * 100
+                print(f"  {dataset:<12} {model_name:<8} {fp_rate:>8.1f}% {fn_rate:>8.1f}% {fp+fn:>6}")
 
 
 # ───────────────────────────────────────────────────────
@@ -372,6 +475,12 @@ def main():
 
     fp_indices, fn_indices = find_intersections(
         test_df, svm_preds, rf_preds, cnn_preds, resnet_preds)
+
+    # Add pairwise overlap analysis
+    analyze_pairwise_overlaps(test_df, svm_preds, rf_preds, cnn_preds, resnet_preds)
+    
+    # Add metadata-based error analysis
+    analyze_errors_by_metadata(test_df, svm_preds, rf_preds, cnn_preds, resnet_preds)
 
     analyse_and_plot(test_df, fp_indices, "FP",
                      cnn_probs, resnet_probs,
