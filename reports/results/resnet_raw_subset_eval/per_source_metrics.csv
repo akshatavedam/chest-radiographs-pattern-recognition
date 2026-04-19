@@ -1,0 +1,7 @@
+leg,source,n,n_pneum,accuracy,roc_auc,recall_1,precision_1
+preprocessed,ieee,4,4,0.75,,0.75,1.0
+preprocessed,kaggle,15,8,1.0,1.0,1.0,1.0
+preprocessed,nih,153,1,0.9869,0.9276,0.0,0.0
+raw,ieee,4,4,0.75,,0.75,1.0
+raw,kaggle,15,8,1.0,1.0,1.0,1.0
+raw,nih,153,1,0.9869,0.9145,0.0,0.0
