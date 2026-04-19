@@ -1,15 +1,3 @@
-"""
-model_comparison.py
--------------------
-Creates combined ROC/PRC plots comparing all 6 models:
-- HOG+PCA+SVM, HOG+PCA+RF (classical)
-- CNN, ResNet (neural)
-- INT+SVM, INT+RF (baseline)
-
-HOW TO RUN:
-    python reports/model_comparison.py
-"""
-
 import os
 import numpy as np
 import pandas as pd
@@ -25,37 +13,27 @@ from torchvision.models import resnet18
 import joblib
 from sklearn.metrics import roc_curve, auc, precision_recall_curve, average_precision_score
 
-# ─────────────────────────────────────────────
-# SETTINGS
-# ─────────────────────────────────────────────
 PROJECT_ROOT = Path(".")
 OUTPUT_DIR = PROJECT_ROOT / "reports" / "figures"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-# Data paths
 TEST_CSV = PROJECT_ROOT / "data/metadata/split_before_patient_aware/test_no_resample.csv"
 IMAGES_DIR = PROJECT_ROOT / "data/image_data/images_224"
 PCA_FEATURES_DIR = PROJECT_ROOT / "data/processed_pca_features"
 INTENSITY_FEATURES_DIR = PROJECT_ROOT / "data/processed_intensity_histogram"
 MODELS_DIR = PROJECT_ROOT / "reports" / "models"
 
-# ─────────────────────────────────────────────
-# LOAD TEST DATA
-# ─────────────────────────────────────────────
 def load_test_data():
     print("Loading test data...")
 
-    # Load metadata
     test_df = pd.read_csv(TEST_CSV)
     test_df["full_path"] = test_df["new_image_id"].apply(lambda x: str(IMAGES_DIR / x))
     test_df = test_df[test_df["full_path"].apply(os.path.exists)].reset_index(drop=True)
     test_df["y_true"] = (test_df["label"] == "Pneumonia").astype(int)
 
-    # Load HOG+PCA features
     X_test_pca = np.load(PCA_FEATURES_DIR / "X_test_pca.npy")
     y_test_pca = np.load(PCA_FEATURES_DIR / "y_test.npy")
 
-    # Load intensity features
     X_test_int = np.load(INTENSITY_FEATURES_DIR / "X_test.npy")
     y_test_int = np.load(INTENSITY_FEATURES_DIR / "y_test.npy")
 
@@ -65,9 +43,6 @@ def load_test_data():
 
     return test_df, X_test_pca, y_test_pca, X_test_int, y_test_int
 
-# ─────────────────────────────────────────────
-# LOAD MODELS AND GET PREDICTIONS
-# ─────────────────────────────────────────────
 def get_classical_predictions(X_test_pca, y_test_pca, X_test_int, y_test_int):
     """Get predictions from classical models."""
     print("Loading classical models...")
@@ -97,7 +72,7 @@ def get_neural_predictions(test_df):
     """Get predictions from neural models."""
     print("Loading neural models...")
 
-    device = torch.device("cpu")  # Use CPU for inference
+    device = torch.device("cpu")
 
     # CNN model
     class SmallCNN(nn.Module):
@@ -139,7 +114,6 @@ def get_neural_predictions(test_df):
         transforms.ToTensor(),
     ])
 
-    # Get predictions
     cnn_probs = []
     resnet_probs = []
 
@@ -164,13 +138,9 @@ def get_neural_predictions(test_df):
         "ResNet": (np.array(resnet_probs), y_true),
     }
 
-# ─────────────────────────────────────────────
 # CREATE COMPARISON PLOTS
-# ─────────────────────────────────────────────
 def create_comparison_plots(all_predictions):
-    """Create ROC and PRC plots for all models."""
 
-    # ROC plot
     plt.figure(figsize=(14, 8))
     for name, (y_pred_prob, y_true) in all_predictions.items():
         fpr, tpr, _ = roc_curve(y_true, y_pred_prob)
@@ -194,7 +164,6 @@ def create_comparison_plots(all_predictions):
         ap_score = average_precision_score(y_true, y_pred_prob)
         plt.plot(recall, precision, label=f'{name} (AP = {ap_score:.3f})', linewidth=2)
 
-    # Baseline (no-skill line) - use pneumonia rate from first model
     _, first_y_true = next(iter(all_predictions.values()))
     positive_rate = np.mean(first_y_true)
     plt.hlines(positive_rate, 0, 1, linestyles='dashed', label='Chance', alpha=0.7, color='black')
@@ -210,25 +179,18 @@ def create_comparison_plots(all_predictions):
 
     print(f"Saved combined plots to {OUTPUT_DIR}")
 
-# ─────────────────────────────────────────────
-# MAIN
-# ─────────────────────────────────────────────
 def main():
     print("=" * 60)
     print("  MODEL COMPARISON — ALL 6 MODELS")
     print("=" * 60)
 
-    # Load data
     test_df, X_test_pca, y_test_pca, X_test_int, y_test_int = load_test_data()
 
-    # Get predictions
     classical_preds = get_classical_predictions(X_test_pca, y_test_pca, X_test_int, y_test_int)
     neural_preds = get_neural_predictions(test_df)
 
-    # Combine all predictions
     all_predictions = {**classical_preds, **neural_preds}
 
-    # Create plots
     create_comparison_plots(all_predictions)
 
     print("\nModel performance summary:")

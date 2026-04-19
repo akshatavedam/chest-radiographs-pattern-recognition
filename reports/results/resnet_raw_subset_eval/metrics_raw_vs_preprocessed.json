@@ -1,0 +1,91 @@
+{
+  "experiment": "resnet_raw_vs_preprocessed_paired_subset_v2",
+  "paired_mode": true,
+  "model_path": "/Users/gracepan/Downloads/CS3244/group_project/cs3244_project/reports/models/resnet_resampled.pth",
+  "n_rows_input_manifest": 1000,
+  "n_rows_after_test_join": 172,
+  "n_rows_after_file_check": 172,
+  "random_state": 42,
+  "threshold": 0.5,
+  "raw_dir": "/Users/gracepan/Downloads/CS3244/group_project/cs3244_project/data/raw_image_data/raw_images",
+  "preproc_dir": "/Users/gracepan/Downloads/CS3244/group_project/cs3244_project/data/image_data/images_224",
+  "inference_transform": "Resize((224,224)) -> convert('RGB') -> ToTensor()",
+  "assumptions": [
+    "Evaluation is restricted to manifest rows whose new_image_id is in test_no_resample.csv \u2014 avoids train/val leakage from the pre-split 1000-row sample.",
+    "Raw lookup uses manifest column `image_id`; preprocessed lookup uses `new_image_id`. Stale `filepath` / `processed_filepath` columns are ignored.",
+    "Inference transform matches the training-time TEST transform exactly, so any raw-vs-pre delta reflects file-content differences (raw vs. 224 grayscale PNG), not transform mismatch.",
+    "Same rows in the same order are used for both legs (shuffle=False) \u2014 deltas are paired.",
+    "Per-source metrics are reported because the sample is source-imbalanced (~86% NIH) \u2014 aggregate numbers are dominated by NIH."
+  ],
+  "metrics_raw": {
+    "n_samples": 172,
+    "threshold": 0.5,
+    "accuracy": 0.9825581395348837,
+    "roc_auc": 0.9888727624576682,
+    "auprc": 0.9099178599178597,
+    "precision_0": 0.9875,
+    "recall_0": 0.9937106918238994,
+    "f1_0": 0.9905956112852664,
+    "precision_1": 0.9166666666666666,
+    "recall_1": 0.8461538461538461,
+    "f1_1": 0.88,
+    "macro_f1": 0.9352978056426332,
+    "weighted_f1": 0.9822366406648683,
+    "confusion_matrix": [
+      [
+        158,
+        1
+      ],
+      [
+        2,
+        11
+      ]
+    ],
+    "tn": 158,
+    "fp": 1,
+    "fn": 2,
+    "tp": 11
+  },
+  "metrics_preprocessed": {
+    "n_samples": 172,
+    "threshold": 0.5,
+    "accuracy": 0.9825581395348837,
+    "roc_auc": 0.9903241412675375,
+    "auprc": 0.921212121212121,
+    "precision_0": 0.9875,
+    "recall_0": 0.9937106918238994,
+    "f1_0": 0.9905956112852664,
+    "precision_1": 0.9166666666666666,
+    "recall_1": 0.8461538461538461,
+    "f1_1": 0.88,
+    "macro_f1": 0.9352978056426332,
+    "weighted_f1": 0.9822366406648683,
+    "confusion_matrix": [
+      [
+        158,
+        1
+      ],
+      [
+        2,
+        11
+      ]
+    ],
+    "tn": 158,
+    "fp": 1,
+    "fn": 2,
+    "tp": 11
+  },
+  "deltas_raw_minus_pre": {
+    "accuracy": 0.0,
+    "roc_auc": -0.0014513788098693414,
+    "auprc": -0.011294261294261365,
+    "precision_1": 0.0,
+    "recall_1": 0.0,
+    "f1_1": 0.0,
+    "precision_0": 0.0,
+    "recall_0": 0.0,
+    "f1_0": 0.0,
+    "macro_f1": 0.0,
+    "weighted_f1": 0.0
+  }
+}
