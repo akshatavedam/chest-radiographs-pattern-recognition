@@ -14,7 +14,7 @@ import joblib
 from sklearn.metrics import roc_curve, auc, precision_recall_curve, average_precision_score
 
 PROJECT_ROOT = Path(".")
-OUTPUT_DIR = PROJECT_ROOT / "reports" / "figures"
+OUTPUT_DIR = PROJECT_ROOT / "reports" / "results"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 TEST_CSV = PROJECT_ROOT / "data/metadata/split_before_patient_aware/test_no_resample.csv"
