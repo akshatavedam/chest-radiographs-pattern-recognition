@@ -1,0 +1,69 @@
+{
+  "model": "SmallCNN",
+  "epochs": 20,
+  "batch size": 32,
+  "learning rate": 0.001,
+  "pos_weight": 2.000291347503662,
+  "best_epoch": 19,
+  "best_val_auc": 0.9843280726924917,
+  "validation": {
+    "split": "Validation",
+    "auroc": 0.9843,
+    "auprc": 0.9462,
+    "sensitivity": 0.92,
+    "specificity": 0.9823,
+    "accuracy": 0.9769,
+    "normal_precision": 0.9923,
+    "normal_recall": 0.9823,
+    "normal_f1": 0.9873,
+    "pneumonia_precision": 0.8326,
+    "pneumonia_recall": 0.92,
+    "pneumonia_f1": 0.8741,
+    "macro_f1": 0.9307,
+    "weighted_f1": 0.9774,
+    "tn": 2054,
+    "fp": 37,
+    "fn": 16,
+    "tp": 184,
+    "confusion_matrix": [
+      [
+        2054,
+        37
+      ],
+      [
+        16,
+        184
+      ]
+    ]
+  },
+  "test": {
+    "split": "Test",
+    "auroc": 0.9735,
+    "auprc": 0.9185,
+    "sensitivity": 0.8702,
+    "specificity": 0.9845,
+    "accuracy": 0.9751,
+    "normal_precision": 0.9883,
+    "normal_recall": 0.9845,
+    "normal_f1": 0.9864,
+    "pneumonia_precision": 0.8347,
+    "pneumonia_recall": 0.8702,
+    "pneumonia_f1": 0.8521,
+    "macro_f1": 0.9192,
+    "weighted_f1": 0.9753,
+    "tn": 5146,
+    "fp": 81,
+    "fn": 61,
+    "tp": 409,
+    "confusion_matrix": [
+      [
+        5146,
+        81
+      ],
+      [
+        61,
+        409
+      ]
+    ]
+  }
+}
