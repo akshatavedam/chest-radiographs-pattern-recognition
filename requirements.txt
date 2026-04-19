@@ -5,3 +5,9 @@ pandas
 numpy
 matplotlib
 opencv-python
+Pillow
+scikit-image
+joblib
+seaborn
+scipy
+tqdm
