@@ -1,4 +1,4 @@
-# CS3244 Pneumonia Detection Project
+# CS3244 Project Group 29 - Pattern Recognition of Respiratory Infections in Chest Radiographs
 
 Binary chest X-ray classification comparing classical and deep learning pipelines. The project trains and evaluates six model variants on a combined dataset of ~28,000 X-ray images drawn from three sources (NIH, Kaggle, and a COVID-19 dataset), using patient-aware train/val/test splits to prevent data leakage.
 
